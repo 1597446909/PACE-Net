@@ -724,7 +724,7 @@ $$
 
 百万原子入口直接使用完整体系的 MACE 特征，然后在代表位点周围建立 9 Å 几何环境供谱分支使用。它没有在这个 9 Å 小环境内重新运行 MACE。
 
-普通 `mace.cli.eval_spectrum` 读取非周期 `feff.inp` 时，则在文件实际提供的原子集合上建立 MACE 图；如果调用模型接口输入周期结构，会按模型保存的 9 Å `cluster_radius` 提取局域结构。文件边界与完整体系给出的邻域可能不同，因此比较两种入口的谱时，需要同时考虑输入邻域。分块精度测试采用同一个完整构型的整图编码作为对照，比较的是计算方式本身带来的差异。
+普通 `pace_net.cli.eval_spectrum` 读取非周期 `feff.inp` 时，则在文件实际提供的原子集合上建立 MACE 图；如果调用模型接口输入周期结构，会按模型保存的 9 Å `cluster_radius` 提取局域结构。文件边界与完整体系给出的邻域可能不同，因此比较两种入口的谱时，需要同时考虑输入邻域。分块精度测试采用同一个完整构型的整图编码作为对照，比较的是计算方式本身带来的差异。
 
 全体系编码完成后，接下来要决定哪些位点值得运行较昂贵的路径谱分支。无参考时按当前帧的环境相似性统一聚类；提供正常参考时，先区分正常热扰动与明显结构偏离，再分组聚类。
 
@@ -1247,7 +1247,7 @@ a* 表示最佳整体缩放，剩余误差表示用一个常数仍不能解释�
 ```bash
 cd /root/shared-nvme/mace_v15_20261012
 
-.venv/bin/python -B -m mace.cli.eval_spectrum \
+.venv/bin/python -B -m pace_net.cli.eval_spectrum \
   --model outputs/v15/v15_stage2/best.pt \
   --input pred_demo/train/struc_1/feff.inp \
   --output outputs/single_site_example/chi.dat \
@@ -1392,24 +1392,24 @@ k2chi = k**2 * chi
 
 | 内容 | 文件与主要对象 |
 |---|---|
-| 完整谱模型与损失 | [spectrum.py](mace/modules/spectrum.py)：`AtomicSpectrumMACE`、`WeightedRSpectrumLoss` |
-| MACE 编码器 | [models.py](mace/modules/models.py)、[blocks.py](mace/modules/blocks.py)、[radial.py](mace/modules/radial.py) |
-| 共享径向核 | [spectrum_kernel.py](mace/modules/spectrum_kernel.py)：`SharedRadialKernel` |
-| 路径枚举和条件相位 | [spectrum_path.py](mace/modules/spectrum_path.py)：`PathPhaseResidual` |
-| 复数顶点乘积 | [spectrum_path_vertex.py](mace/modules/spectrum_path_vertex.py)：`PathVertexKernel` |
-| 训练流程 | [retrain_v15.py](scripts/retrain_v15.py)、[run_train_spectrum.py](mace/cli/run_train_spectrum.py) |
+| 完整谱模型与损失 | [spectrum.py](pace_net/modules/spectrum.py)：`AtomicSpectrumMACE`、`WeightedRSpectrumLoss` |
+| MACE 编码器 | [models.py](https://github.com/ACEsuit/mace/blob/v0.3.17/mace/modules/models.py)、[blocks.py](https://github.com/ACEsuit/mace/blob/v0.3.17/mace/modules/blocks.py)、[radial.py](https://github.com/ACEsuit/mace/blob/v0.3.17/mace/modules/radial.py) |
+| 共享径向核 | [spectrum_kernel.py](pace_net/modules/spectrum_kernel.py)：`SharedRadialKernel` |
+| 路径枚举和条件相位 | [spectrum_path.py](pace_net/modules/spectrum_path.py)：`PathPhaseResidual` |
+| 复数顶点乘积 | [spectrum_path_vertex.py](pace_net/modules/spectrum_path_vertex.py)：`PathVertexKernel` |
+| 训练流程 | [retrain_v15.py](scripts/retrain_v15.py)、[run_train_spectrum.py](pace_net/cli/run_train_spectrum.py) |
 | 训练谱基和路径尺度 | [prepare_v15_retrain.py](scripts/prepare_v15_retrain.py) |
-| FEFF 文件与图输入 | [spectrum.py](mace/data/spectrum.py)：`read_feff`、`build_spectrum_graph` |
-| 全体系分块编码 | [chunked_encoder.py](mace/modules/chunked_encoder.py)：`iter_chunked_features` |
-| 可选参考分类、聚类和权重 | [environment_clustering.py](mace/modules/environment_clustering.py) |
-| 周期局域环境与代表谱 | [environment_spectrum.py](mace/modules/environment_spectrum.py)：`EnvironmentIndex`、`predict_sites` |
-| 合并路径统计 | [spectrum_statistics.py](mace/modules/spectrum_statistics.py)：`path_statistics` |
+| FEFF 文件与图输入 | [spectrum.py](pace_net/data/spectrum.py)：`read_feff`、`build_spectrum_graph` |
+| 全体系分块编码 | [chunked_encoder.py](pace_net/modules/chunked_encoder.py)：`iter_chunked_features` |
+| 可选参考分类、聚类和权重 | [environment_clustering.py](pace_net/modules/environment_clustering.py) |
+| 周期局域环境与代表谱 | [environment_spectrum.py](pace_net/modules/environment_spectrum.py)：`EnvironmentIndex`、`predict_sites` |
+| 合并路径统计 | [spectrum_statistics.py](pace_net/modules/spectrum_statistics.py)：`path_statistics` |
 | 聚类与推理配置 | [config.yaml](config.yaml)：13 项可修改参数 |
 | 配置与聚类测试 | [test_environment_clustering.py](tests/unit/test_environment_clustering.py) |
 | 两种模式的小体系验收 | [validate_environment_spectrum.py](scripts/validate_environment_spectrum.py) |
 | 百万原子主入口 | [eval_environment_spectrum.py](scripts/eval_environment_spectrum.py) |
 | 独立抽样精度检验 | [audit_environment_spectrum.py](scripts/audit_environment_spectrum.py) |
-| k 与 R 空间变换 | [eval_spectrum.py](mace/cli/eval_spectrum.py)：`fourier_transform` |
+| k 与 R 空间变换 | [eval_spectrum.py](pace_net/cli/eval_spectrum.py)：`fourier_transform` |
 
 ### 17.2 本文数字的来源
 

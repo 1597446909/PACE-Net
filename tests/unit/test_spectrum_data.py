@@ -5,14 +5,15 @@ import pytest
 import torch
 from ase import Atoms
 
-from mace.data.spectrum import (
+from pace_net.data.spectrum import (
     SpectrumDataset,
     build_spectrum_graph,
     read_chi,
     read_feff,
 )
 from mace.tools import AtomicNumberTable, torch_geometric
-from tests.helpers import REPO_ROOT
+
+DEMO_TRAIN = Path(__file__).resolve().parents[2] / 'pred_demo' / 'train'
 
 
 def _write_feff(
@@ -144,10 +145,11 @@ def test_split_directory_dataset_preserves_qualified_sample_ids(tmp_path):
     assert all(hasattr(sample, "chi") for sample in dataset)
 
 
-def test_spectrum_dataset_validates_demo_and_unlabelled_inputs(tmp_path):
+@pytest.mark.skipif(not DEMO_TRAIN.is_dir(), reason="Requires local pred_demo/train samples")
+def test_spectrum_dataset_validates_demo():
     table = AtomicNumberTable([23])
     dataset = SpectrumDataset(
-        REPO_ROOT / "pred_demo" / "train",
+        DEMO_TRAIN,
         table,
         cutoff=6.0,
         # Keep this regression fixture fixed as the training dataset grows.
@@ -164,6 +166,8 @@ def test_spectrum_dataset_validates_demo_and_unlabelled_inputs(tmp_path):
     assert dataset.protocol["EDGE"] == "K"
     assert "POLARIZATION" not in dataset.protocol
 
+
+def test_spectrum_dataset_validates_unlabelled_inputs(tmp_path):
     sample_directory = tmp_path / "struc_1"
     sample_directory.mkdir()
     _write_feff(sample_directory / "feff.inp")

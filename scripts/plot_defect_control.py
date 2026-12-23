@@ -10,7 +10,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from mace.cli.eval_spectrum import fourier_transform
+from pace_net.cli.eval_spectrum import fourier_transform
 
 
 def main():

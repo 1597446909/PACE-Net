@@ -8,8 +8,8 @@ import numpy as np
 import torch
 from matplotlib.figure import Figure
 
-from mace.cli.plot_spectrum_percentiles import plot_percentiles
-from mace.modules.spectrum import WeightedRSpectrumLoss
+from pace_net.cli.plot_spectrum_percentiles import plot_percentiles
+from pace_net.modules.spectrum import WeightedRSpectrumLoss
 
 
 root = Path(sys.argv[1])

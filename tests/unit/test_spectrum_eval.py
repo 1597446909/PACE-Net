@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from mace.cli import eval_spectrum
+from pace_net.cli import eval_spectrum
 
 
 class _Grid:

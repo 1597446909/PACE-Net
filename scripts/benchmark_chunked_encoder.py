@@ -2,7 +2,7 @@
 
 import argparse
 import json
-import resource
+import sys
 import time
 from pathlib import Path
 
@@ -10,8 +10,8 @@ import numpy as np
 import torch
 from ase.io import read
 
-from mace.modules.chunked_encoder import full_node_features, iter_chunked_features
-from mace.modules.spectrum import load_spectrum_model
+from pace_net.modules.chunked_encoder import full_node_features, iter_chunked_features
+from pace_net.modules.spectrum import load_spectrum_model
 
 
 def main():
@@ -186,13 +186,13 @@ def main():
                     if args.device == "cuda"
                     else None
                 ),
-                "process_peak_RSS_GiB": resource.getrusage(
-                    resource.RUSAGE_SELF
-                ).ru_maxrss
-                / 2**20,
                 "features_bytes": (args.output / "features.npy").stat().st_size,
             }
         )
+        if sys.platform != "win32":
+            import resource
+
+            report["process_peak_RSS_GiB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
         assert encoded == len(atoms)
         np.testing.assert_array_equal(visits, np.ones(len(atoms), dtype=np.uint8))
         report["each_atom_written_once"] = True

@@ -11,14 +11,14 @@ import yaml
 from ase.build import bulk
 from ase.io import write
 
-from mace.modules.chunked_encoder import full_node_features
-from mace.modules.environment_clustering import (
+from pace_net.modules.chunked_encoder import full_node_features
+from pace_net.modules.environment_clustering import (
     classify_distortion,
     cluster_environments,
     geometry_descriptors,
 )
-from mace.modules.environment_spectrum import EnvironmentIndex, predict_sites
-from mace.modules.spectrum import load_spectrum_model
+from pace_net.modules.environment_spectrum import EnvironmentIndex, predict_sites
+from pace_net.modules.spectrum import load_spectrum_model
 from scripts.eval_environment_spectrum import CONFIG_DEFAULTS
 
 

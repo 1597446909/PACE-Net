@@ -9,8 +9,8 @@ import numpy as np
 import torch
 from ase.io import read
 
-from mace.modules.environment_spectrum import EnvironmentIndex, predict_sites
-from mace.modules.spectrum import load_spectrum_model
+from pace_net.modules.environment_spectrum import EnvironmentIndex, predict_sites
+from pace_net.modules.spectrum import load_spectrum_model
 
 
 def main():

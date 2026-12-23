@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -10,14 +11,14 @@ import torch
 import yaml
 from ase.io import read
 
-from mace.modules.chunked_encoder import iter_chunked_features
-from mace.modules.environment_clustering import (
+from pace_net.modules.chunked_encoder import iter_chunked_features
+from pace_net.modules.environment_clustering import (
     classify_distortion,
     cluster_environments,
     geometry_descriptors,
 )
-from mace.modules.environment_spectrum import EnvironmentIndex, predict_sites
-from mace.modules.spectrum import load_spectrum_model
+from pace_net.modules.environment_spectrum import EnvironmentIndex, predict_sites
+from pace_net.modules.spectrum import load_spectrum_model
 
 CONFIG_DEFAULTS = {
     "cluster_radius": 0.8,
@@ -105,8 +106,6 @@ def parse_args(argv=None):
 
 
 def main():
-    import resource
-
     total_start = time.perf_counter()
     args = parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
@@ -279,12 +278,14 @@ def main():
         {
             "peak_allocated_GiB": torch.cuda.max_memory_allocated() / 2**30,
             "peak_reserved_GiB": torch.cuda.max_memory_reserved() / 2**30,
-            "process_peak_RSS_GiB": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-            / 2**20,
             "total_seconds": time.perf_counter() - total_start,
             "state": "complete",
         }
     )
+    if sys.platform != "win32":
+        import resource
+
+        report["process_peak_RSS_GiB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report), flush=True)
 

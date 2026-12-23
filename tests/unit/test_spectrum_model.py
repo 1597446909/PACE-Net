@@ -6,8 +6,8 @@ import torch
 from ase import Atoms
 
 from mace import modules
-from mace.data.spectrum import build_spectrum_graph
-from mace.modules.spectrum import (
+from pace_net.data.spectrum import build_spectrum_graph
+from pace_net.modules.spectrum import (
     AtomicSpectrumMACE,
     SpectrumLoss,
     WeightedRSpectrumLoss,
@@ -15,8 +15,8 @@ from mace.modules.spectrum import (
     load_spectrum_model,
     save_spectrum_model,
 )
-from mace.modules.spectrum_path import PathPhaseResidual
-from mace.modules.spectrum_path_vertex import PathVertexKernel
+from pace_net.modules.spectrum_path import PathPhaseResidual
+from pace_net.modules.spectrum_path_vertex import PathVertexKernel
 from mace.modules.utils import extract_invariant
 from mace.tools import AtomicNumberTable
 from mace.tools.torch_geometric.batch import Batch

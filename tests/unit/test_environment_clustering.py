@@ -5,12 +5,12 @@ import pytest
 import yaml
 from ase.build import bulk
 
-from mace.modules.environment_clustering import (
+from pace_net.modules.environment_clustering import (
     classify_distortion,
     cluster_environments,
     geometry_descriptors,
 )
-from mace.modules.environment_spectrum import EnvironmentIndex
+from pace_net.modules.environment_spectrum import EnvironmentIndex
 from scripts.eval_environment_spectrum import CONFIG_DEFAULTS, parse_args
 
 

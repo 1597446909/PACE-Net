@@ -12,10 +12,10 @@ import torch
 import yaml
 from scipy.linalg import eigh
 
-from mace.data.spectrum import read_feff
-from mace.modules.spectrum import WeightedRSpectrumLoss, load_spectrum_model
-from mace.modules.spectrum_path import PathPhaseResidual, path_geometry_histogram, path_geometry_records
-from mace.modules.spectrum_path_vertex import PathVertexKernel, path_vertex_moments
+from pace_net.data.spectrum import read_feff
+from pace_net.modules.spectrum import WeightedRSpectrumLoss, load_spectrum_model
+from pace_net.modules.spectrum_path import PathPhaseResidual, path_geometry_histogram, path_geometry_records
+from pace_net.modules.spectrum_path_vertex import PathVertexKernel, path_vertex_moments
 
 
 def structure_features(sample, k_grid, path_basis, data_root):

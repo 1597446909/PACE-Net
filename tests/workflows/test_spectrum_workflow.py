@@ -5,11 +5,10 @@ import json
 import numpy as np
 import pytest
 import torch
-from e3nn import o3
-
 from mace import modules
-from mace.cli.run_train_spectrum import read_splits, run_training
-from mace.modules.spectrum import load_spectrum_model
+from e3nn import o3
+from pace_net.cli.run_train_spectrum import read_splits, run_training
+from pace_net.modules.spectrum import load_spectrum_model
 
 
 @pytest.fixture(name="spectrum_training")
@@ -85,7 +84,7 @@ def fixture_spectrum_training(tmp_path):
 
 
 def test_spectrum_training_and_unlabelled_inference(spectrum_training):
-    from mace.cli.eval_spectrum import main as predict_main
+    from pace_net.cli.eval_spectrum import main as predict_main
 
     config, root, output_root = spectrum_training
     frozen = output_root / "frozen"
@@ -200,9 +199,9 @@ def test_far_training_defers_test_labels(spectrum_training):
         assert "test_prediction" not in predictions
 
 def test_v15_training_cache_checkpoint_and_resume(spectrum_training):
-    from mace.data.spectrum import SpectrumDataset
-    from mace.modules.spectrum_path import PathPhaseResidual
-    from mace.modules.spectrum_path_vertex import PathVertexKernel
+    from pace_net.data.spectrum import SpectrumDataset
+    from pace_net.modules.spectrum_path import PathPhaseResidual
+    from pace_net.modules.spectrum_path_vertex import PathVertexKernel
     from mace.tools import AtomicNumberTable
     from mace.tools.torch_geometric.dataloader import DataLoader as GraphLoader
 
@@ -421,5 +420,3 @@ def test_finetuning_can_convert_float32_checkpoint_to_float64(spectrum_training)
     )
     resumed_model, _ = load_spectrum_model(resumed / "best.pt")
     torch.testing.assert_close(resumed_model.k_grid, label_grid, rtol=0, atol=0)
-
-

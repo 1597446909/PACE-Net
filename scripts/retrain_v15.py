@@ -15,7 +15,7 @@ import yaml
 def train_stage(name, config, mode, checkpoint=None):
     config_path = root / (name + ".yml")
     config_path.write_text(yaml.safe_dump(config, sort_keys=False))
-    command = [sys.executable, "-u", "-m", "mace.cli.run_train_spectrum",
+    command = [sys.executable, "-u", "-m", "pace_net.cli.run_train_spectrum",
                "--config", str(config_path), "--encoder-mode", mode, "--output", str(root / name)]
     if checkpoint is not None:
         command += ["--init-checkpoint", str(checkpoint)]
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     if (root / "status.json").exists():
         raise FileExistsError(f"A run already exists at {root}; inspect it before starting another")
     if args.smoke:
-        from mace.cli.run_train_spectrum import read_splits
+        from pace_net.cli.run_train_spectrum import read_splits
         splits = read_splits("pred_demo", {"kind": "directories"})
         selected = []
         for split, count in (("train", 16), ("validation", 4), ("test", 4)):
@@ -81,9 +81,9 @@ if __name__ == "__main__":
     print("START held-out test evaluation", flush=True)
     import numpy as np
     import torch
-    from mace.cli.run_train_spectrum import relative_r_band_errors, spectrum_metrics
-    from mace.data.spectrum import SpectrumDataset
-    from mace.modules.spectrum import WeightedRSpectrumLoss, load_spectrum_model
+    from pace_net.cli.run_train_spectrum import relative_r_band_errors, spectrum_metrics
+    from pace_net.data.spectrum import SpectrumDataset
+    from pace_net.modules.spectrum import WeightedRSpectrumLoss, load_spectrum_model
     from mace.tools import AtomicNumberTable
     from mace.tools.torch_geometric.dataloader import DataLoader
 

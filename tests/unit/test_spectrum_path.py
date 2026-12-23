@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mace.modules.spectrum_path import path_geometry_histogram, path_geometry_records
+from pace_net.modules.spectrum_path import path_geometry_histogram, path_geometry_records
 
 
 def test_path_histogram_counts_repeated_vertices_and_invariance():
@@ -88,5 +88,3 @@ def test_atom_cutoff_and_closed_path_length_boundary(radius, expected_counts):
         np.testing.assert_array_equal(four["x"], [[0.5, 0.5, 0.5, 0.5, 0.0, 0.0]])
         np.testing.assert_array_equal(four["node"], [62])
         np.testing.assert_array_equal(four["fraction"], [1.0])
-
-

@@ -6,7 +6,7 @@ v15 训练与推理使用两份权重：`mace-mpa-0-medium.model` 是训练起�
 
 在项目根目录使用安装了本项目的 Python 环境，以及能够运行 PyTorch 的 CUDA GPU。当前 Windows 验证环境为 `E:\anaconda3\python.exe`、PyTorch 2.7.1+cu126。
 
-服务器环境准备：
+在独立的 PACE-Net 仓库根目录安装项目。安装程序会从 PyPI 安装 mace-torch 0.3.17。
 
 ```bash
 python -m pip install -e .
@@ -38,14 +38,14 @@ S1 完成后，`scripts/prepare_v15_retrain.py` 从本次训练集生成路径�
 
 ```bash
 python -B -m scripts.visualize_v15_retrain outputs/v15
-python -B -m mace.cli.eval_spectrum --model outputs/v15/v15_stage2/best.pt --input pred_demo/train/struc_1/feff.inp --output outputs/prediction/predicted_chi.dat --device cuda
+python -B -m pace_net.cli.eval_spectrum --model outputs/v15/v15_stage2/best.pt --input pred_demo/train/struc_1/feff.inp --output outputs/prediction/predicted_chi.dat --device cuda
 ```
 
 可视化使用本次最终 v15 阶段的训练曲线及最终预测，不读取前置阶段的历史曲线。推理只需完整 checkpoint 和结构输入；加 `--evaluate` 才会读取参考光谱并生成评估结果。
 
 ## 全体系分块 MACE 编码
 
-`mace/modules/chunked_encoder.py` 从现有 v15 checkpoint 提取完整 MACE 节点特征。每个空间块包含核心区及 12 Å 边界邻域，支持全周期正交/倾斜晶胞和非周期结构。两层 6 Å 消息传递所需的邻域完整保留；仅输出核心原子，并按输入原子编号写回。模型权重和谱头保持原样。
+`pace_net/modules/chunked_encoder.py` 从现有 v15 checkpoint 提取完整 MACE 节点特征。每个空间块包含核心区及 12 Å 边界邻域，支持全周期正交/倾斜晶胞和非周期结构。两层 6 Å 消息传递所需的邻域完整保留；仅输出核心原子，并按输入原子编号写回。模型权重和谱头保持原样。
 
 服务器运行验证和性能测试：
 
@@ -74,8 +74,6 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 入口为 `scripts/eval_environment_spectrum.py`。当前实现针对 v15 的纯 V 模型；无参考时统一聚类，提供同温压正常 BCC 参考时校准热扰动。整个输入体系都经过 MACE 编码，保留完整 12 Å 感受野；只对选出的真实代表位点计算现有 9 Å 谱头，最后得到所有吸收原子的加权平均谱。
 
 ```bash
-.venv/bin/python -m pip install -r requirements/environment-spectrum.txt
-
 # 创建热扰动正常参考及两组空位、局部剪切、随机位移测试构型，逐原子计算平均谱对照
 .venv/bin/python -B -m scripts.validate_environment_spectrum \
   --output outputs/environment_validation
@@ -227,7 +225,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
   --output outputs/defect_control_20261026/comparison
 ```
 
-傅里叶变换复用 `mace.cli.eval_spectrum.fourier_transform`：模型完整 k 网格 0–10 Å⁻¹、k² 加权、Hann 窗、梯形积分，规范为 `FT(R) = integral k² chi(k) Hann(k) exp(2 i k R) dk / sqrt(2 pi)`。R 空间展示该复数变换的幅值，不作散射相位校正；下方差值图为两个幅值相减，而不是差谱的变换幅值。保存 R=0–10 Å 的数据，图中显示 0–8 Å。
+傅里叶变换复用 `pace_net.cli.eval_spectrum.fourier_transform`：模型完整 k 网格 0–10 Å⁻¹、k² 加权、Hann 窗、梯形积分，规范为 `FT(R) = integral k² chi(k) Hann(k) exp(2 i k R) dk / sqrt(2 pi)`。R 空间展示该复数变换的幅值，不作散射相位校正；下方差值图为两个幅值相减，而不是差谱的变换幅值。保存 R=0–10 Å 的数据，图中显示 0–8 Å。
 
 `comparison/k_space.dat` 保存 k、两条 χ、两条 k²χ 及差值；`comparison/r_space.dat` 保存 R、两条变换幅值及各自实部和虚部。`comparison/comparison.npz` 保存同一组完整数据；图片为 `comparison/defect_vs_control.png` 和 `.pdf`。
 
