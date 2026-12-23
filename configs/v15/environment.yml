@@ -1,0 +1,37 @@
+data_root: pred_demo
+split:
+  kind: directories
+foundation_model: mace-mpa-0-medium.model
+seed: 20260921
+dtype: float32
+device: cuda
+cluster_radius: 9.0
+graph_batch_size: 16
+feature_batch_size: 64
+accumulation_steps: 1
+hidden_sizes:
+- 256
+- 256
+head_lr: 0.0001
+finetune_head_lr: 0.0001
+encoder_lr: 1.0e-05
+weight_decay: 1.0e-05
+epochs: 300
+patience: 15
+min_delta: 1.0e-06
+loss:
+  kind: weighted_r
+  r_min: 0.0
+  r_max: 10.0
+  r_step: 0.01
+  r_half_weight: 2.0
+  r_weight: 0.9
+shared_kernel_lr: 0.0001
+shared_kernel:
+  num_radial: 8
+  num_k: 16
+  r_max: 9.0
+  cutoff_width: 0.5
+  environment_hidden_size: 64
+environment_correction_only: true
+defer_test: true

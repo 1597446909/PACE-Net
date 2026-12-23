@@ -1,0 +1,22 @@
+# 单帧环境聚类与 EXAFS 推理。命令行显式参数优先于本文件。
+# 环境相似性与聚类；两个 radius 是无量纲特征空间距离，不是 Å。
+cluster_radius: 0.8
+# 无参考时为抽样上限；有参考时各非空组至少 256 个，且不超过组人口。
+fit_samples: 16384
+pca_variance: 0.995
+equivalence_radius: 0.03
+
+# 每类代表选取；normal_representatives 仅在提供 --reference 时可设置。
+representatives_per_cluster: 128
+candidates_per_cluster: 2048
+normal_representatives: null
+seed: 20261026
+
+# 正常 BCC 参考阈值；无参考模式不使用这两项。
+thermal_quantile: 0.995
+threshold_factor: 1.4
+
+# 计算资源；core_size 的单位为 Å。
+core_size: 24.0
+workers: 12
+prediction_batch_size: 32
